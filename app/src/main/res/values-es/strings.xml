@@ -125,6 +125,8 @@
     <string name="tighten">Tensa: %1$d cents</string>
     <string name="loosen">Afloja: %1$d cents</string>
     <string name="reference_help">Toca una cuerda para oír cómo debe sonar.</string>
+    <string name="sound_level">Sonido</string>
+    <string name="not_heard_help">No se oye ninguna nota. Toca una sola cuerda cerca del micrófono. Una guitarra eléctrica necesita el ampli, con sonido limpio.</string>
     <string name="microphone_failed">No se pudo abrir el micrófono. Revisa el permiso de la app.</string>
     <string name="session">Sesión</string>
     <string name="session_number">Sesión %1$d</string>

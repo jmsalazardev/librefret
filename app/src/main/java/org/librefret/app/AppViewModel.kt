@@ -16,6 +16,7 @@ import org.librefret.app.audio.AudioEngine
 import org.librefret.app.audio.Cue
 import org.librefret.app.audio.Microphone
 import org.librefret.app.audio.Pitch
+import org.librefret.app.audio.meterPosition
 import org.librefret.app.music.BEATS_PER_BAR
 import org.librefret.app.music.Chord
 import org.librefret.app.music.FretNote
@@ -115,12 +116,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** What the microphone hears; null for silence or noise. */
     var pitch by mutableStateOf<Pitch?>(null)
         private set
+    /** How loud the microphone hears, from 0 to 1. */
+    var heardLevel by mutableStateOf(0f)
+        private set
+    /** Whether a steady note was heard since the microphone opened: noise only gives stray ones. */
+    var noteHeard by mutableStateOf(false)
+        private set
     var microphoneFailed by mutableStateOf(false)
         private set
     private var steadyMidi = 0
     private var steadyFrames = 0
     private val main = Handler(Looper.getMainLooper())
-    private val microphone = Microphone { heard -> main.post { onPitch(heard) } }
+    private val microphone = Microphone { heard, level -> main.post { onHeard(heard, level) } }
 
     init {
         configureEngine()
@@ -342,6 +349,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startListening() {
         pitch = null
+        heardLevel = 0f
+        noteHeard = false
         steadyFrames = 0
         listening = microphone.start()
         microphoneFailed = !listening
@@ -351,15 +360,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         microphone.stop()
         listening = false
         pitch = null
+        heardLevel = 0f
     }
 
-    private fun onPitch(heard: Pitch?) {
+    private fun onHeard(heard: Pitch?, level: Double) {
         if (!listening) return
         pitch = heard
+        // Rises at once and falls slowly, to be readable.
+        heardLevel = maxOf(meterPosition(level), heardLevel - 0.04f)
         steadyFrames = if (heard != null && heard.midi == steadyMidi) steadyFrames + 1 else 0
         steadyMidi = heard?.midi ?: 0
         // Around a tenth of a second: longer than the noise of the pick, shorter than a fast note.
-        if (steadyFrames == 3) noteQuiz = noteQuiz?.hear(steadyMidi, settings.tuning)
+        if (steadyFrames == 3) {
+            noteHeard = true
+            noteQuiz = noteQuiz?.hear(steadyMidi, settings.tuning)
+        }
     }
 
     /** The app is leaving the screen. */

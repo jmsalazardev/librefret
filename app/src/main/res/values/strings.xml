@@ -126,6 +126,8 @@
     <string name="tighten">Tighten: %1$d cents</string>
     <string name="loosen">Loosen: %1$d cents</string>
     <string name="reference_help">Tap a string to hear how it should sound.</string>
+    <string name="sound_level">Sound</string>
+    <string name="not_heard_help">No note heard. Play one string near the microphone. An electric guitar needs its amp, with a clean sound.</string>
     <string name="microphone_failed">The microphone could not be opened. Check the app’s permission.</string>
     <string name="session">Session</string>
     <string name="session_number">Session %1$d</string>

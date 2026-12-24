@@ -88,6 +88,29 @@ class AudioTest {
         assertEquals(null, detectPitch(FloatArray(pitchFrame(rate)), rate))
     }
 
+    @Test fun hearsQuietStringsOverRumble() {
+        for (midi in listOf(40, 45, 50, 55, 59, 64)) {
+            val frame = pitchFrame(rate)
+            val samples = FloatArray(rate + frame) { i ->
+                val t = 2 * Math.PI * i / rate
+                val string = 0.0012 * kotlin.math.sin(midiToHz(midi) * t) + 0.0006 * kotlin.math.sin(2 * midiToHz(midi) * t)
+                (string + 0.004 + 0.002 * kotlin.math.sin(12 * t)).toFloat()
+            }
+            assertEquals("unfiltered midi $midi", null, detectPitch(samples.copyOfRange(rate, rate + frame), rate))
+            // In blocks, as the microphone delivers them.
+            val filter = org.librefret.app.audio.RumbleFilter(rate)
+            val heard = samples.toList().chunked(1536).flatMap { block -> block.toFloatArray().also { filter.process(it) }.toList() }
+            assertEquals("midi $midi", midi, detectPitch(heard.subList(rate, rate + frame).toFloatArray(), rate)?.midi)
+        }
+    }
+
+    @Test fun placesLevelsOnTheMeter() {
+        assertEquals(0f, org.librefret.app.audio.meterPosition(0.0))
+        assertEquals(0f, org.librefret.app.audio.meterPosition(0.0005))
+        assertEquals(0.5f, org.librefret.app.audio.meterPosition(0.01), 0.001f)
+        assertEquals(1f, org.librefret.app.audio.meterPosition(0.5))
+    }
+
     @Test fun endsWithoutLoop() {
         val mixer = Mixer(rate).apply { bpm = 120; loop = false; start(score) }
         assertEquals(Cue.END, cues(mixer, 8).last().index)

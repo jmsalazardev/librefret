@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -62,6 +63,20 @@ fun rememberListen(viewModel: AppViewModel, onReady: () -> Unit = {}): () -> Uni
 }
 
 private const val IN_TUNE = 5
+private const val HINT_AFTER_MS = 6000L
+
+/** Shows that sound arrives, even when there is no clear note in it. */
+@Composable
+private fun LevelMeter(viewModel: AppViewModel, note: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.sound_level), style = MaterialTheme.typography.labelMedium, color = Muted)
+        Canvas(Modifier.weight(1f).height(8.dp)) {
+            val round = CornerRadius(size.height / 2)
+            drawRoundRect(Metal.copy(alpha = 0.2f), cornerRadius = round)
+            drawRoundRect(if (note) Amber else Metal, size = Size(size.width * viewModel.heardLevel, size.height), cornerRadius = round)
+        }
+    }
+}
 
 @Composable
 fun TunerScreen(viewModel: AppViewModel) {
@@ -78,6 +93,15 @@ fun TunerScreen(viewModel: AppViewModel) {
         else {
             delay(1500)
             held = null
+        }
+    }
+    // Someone playing an unplugged electric guitar sees nothing happen, and needs to know why.
+    var nothingHeard by remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel.listening, viewModel.noteHeard) {
+        nothingHeard = false
+        if (viewModel.listening && !viewModel.noteHeard) {
+            delay(HINT_AFTER_MS)
+            nothingHeard = true
         }
     }
     val target = held?.let { heard -> tuning.strings.indices.minBy { abs(heard.centsFrom(tuning.strings[it])) } }
@@ -131,7 +155,9 @@ fun TunerScreen(viewModel: AppViewModel) {
                 held?.let { String.format(Locale.getDefault(), "%.1f Hz", it.hz) } ?: " ",
                 Modifier.align(Alignment.CenterHorizontally), style = type.bodyMedium, color = Muted,
             )
+            if (viewModel.listening) LevelMeter(viewModel, held != null)
         }
+        if (nothingHeard) Text(stringResource(R.string.not_heard_help), style = type.bodyMedium, color = Amber)
         BigButton(stringResource(if (viewModel.listening) R.string.stop else R.string.start_tuner), Modifier.fillMaxWidth()) {
             if (viewModel.listening) viewModel.stopListening() else listen()
         }

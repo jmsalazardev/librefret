@@ -1,7 +1,11 @@
 package org.librefret.app.audio
 
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.log10
 import kotlin.math.log2
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** A detected frequency as the nearest note and its distance in cents, from -50 to 50. */
@@ -15,8 +19,43 @@ data class Pitch(val hz: Double) {
 private const val LOWEST_HZ = 55
 private const val WINDOW = 2048
 
+// An unplugged electric guitar is this quiet. Noise is told apart by its lack of a clear period.
+private const val QUIETEST = 0.0003
+
 /** Samples that [detectPitch] needs. */
 fun pitchFrame(sampleRate: Int) = WINDOW + sampleRate / LOWEST_HZ + 2
+
+/** Where a level (RMS, 1 is full scale) goes on a meter from 0 to 1: -60 dB is empty, -20 dB is full. */
+fun meterPosition(level: Double) = if (level <= 0) 0f else ((20 * log10(level) + 60) / 40).coerceIn(0.0, 1.0).toFloat()
+
+/**
+ * Removes the offset and the rumble below the guitar, which microphones pick up and which hide the
+ * period of a quiet string. A second order high-pass that keeps its state from one block to the next.
+ */
+class RumbleFilter(sampleRate: Int) {
+    private val w = 2 * PI * LOWEST_HZ / sampleRate
+    private val alpha = sin(w) / sqrt(2.0)
+    private val gain = (1 + cos(w)) / 2 / (1 + alpha)
+    private val a1 = -2 * cos(w) / (1 + alpha)
+    private val a2 = (1 - alpha) / (1 + alpha)
+    private var x1 = 0.0
+    private var x2 = 0.0
+    private var y1 = 0.0
+    private var y2 = 0.0
+
+    /** Filters the first [count] samples in place. */
+    fun process(samples: FloatArray, count: Int = samples.size) {
+        for (i in 0 until count) {
+            val x = samples[i].toDouble()
+            val y = gain * (x - 2 * x1 + x2) - a1 * y1 - a2 * y2
+            x2 = x1
+            x1 = x
+            y2 = y1
+            y1 = y
+            samples[i] = y.toFloat()
+        }
+    }
+}
 
 /**
  * McLeod pitch method: the normalized autocorrelation peaks at every multiple of the period, and
@@ -26,7 +65,7 @@ fun detectPitch(samples: FloatArray, sampleRate: Int): Pitch? {
     val longest = sampleRate / LOWEST_HZ
     var energy = 0.0
     for (i in 0 until WINDOW) energy += samples[i] * samples[i]
-    if (sqrt(energy / WINDOW) < 0.0015) return null
+    if (sqrt(energy / WINDOW) < QUIETEST) return null
 
     val similarity = DoubleArray(longest + 2)
     var shifted = energy
