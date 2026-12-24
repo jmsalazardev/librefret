@@ -108,7 +108,7 @@ fun TunerScreen(viewModel: AppViewModel) {
     val cents = if (target != null) held!!.centsFrom(tuning.strings[target]) else 0.0
     val inTune = target != null && abs(cents) <= IN_TUNE
 
-    KeyPickers(viewModel)
+    ToolHeader(viewModel, stringResource(R.string.section_tuner))
     val listen = rememberListen(viewModel)
     val layout = LocalWindowLayout.current
     Panes(layout.wide, first = {

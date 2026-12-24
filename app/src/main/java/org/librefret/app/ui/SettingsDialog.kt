@@ -47,7 +47,6 @@ fun SettingsDialog(viewModel: AppViewModel, onClose: () -> Unit) {
                         context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
                     }) { Text(stringResource(R.string.language)) }
                 }
-                Text(stringResource(R.string.about), style = MaterialTheme.typography.bodyMedium, color = Muted)
             }
         },
     )

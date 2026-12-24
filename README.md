@@ -21,6 +21,7 @@ App de Android libre para practicar guitarra. Sin suscripciones, sin anuncios, s
 - **Sesiones guiadas** de 35 o 15 minutos: ritmo, técnica, tono, diapasón, oído y repertorio por turnos, con un objetivo para cada bloque y el tiempo dedicado a cada pilar.
 - **Entrenamiento**: encontrar notas en el mástil (en pantalla o con tu guitarra), intervalos de oído, racha y minutos de práctica.
 - **Afinador**, siete afinaciones y modo para zurdos.
+- **Metrónomo** a pantalla completa, de 2 a 6 tiempos por compás, que aprende el tempo si lo marcas tocando.
 - **Tablets**: en horizontal y en vertical, con el mástil completo a la vista si cabe.
 - **Sonido sintetizado** en el móvil (Karplus-Strong), sin grabaciones.
 
@@ -50,7 +51,7 @@ Para añadir una escala: una línea en `Scale` (`music/Theory.kt`) y su nombre e
 
 ## English
 
-Interactive fretboard (13 scales, 12 keys, CAGED and three-notes-per-string positions, 7 tunings, left-handed mode), synchronized tab with metronome, loop and automatic speed-up, generated exercises, circle of fifths, chord library, backing progressions with drums, guided practice sessions, note and ear training, a tuner, and a layout for tablets. Build with `./gradlew assembleDebug` (Android SDK 36).
+Interactive fretboard (13 scales, 12 keys, CAGED and three-notes-per-string positions, 7 tunings, left-handed mode), synchronized tab with metronome, loop and automatic speed-up, generated exercises, circle of fifths, chord library, backing progressions with drums, guided practice sessions, note and ear training, a tuner, a metronome with tap tempo, and a layout for tablets. Build with `./gradlew assembleDebug` (Android SDK 36).
 
 ## Licencia / License
 

@@ -23,6 +23,7 @@ import org.librefret.app.music.FretNote
 import org.librefret.app.music.Key
 import org.librefret.app.music.PROGRESSIONS
 import org.librefret.app.music.Scale
+import org.librefret.app.music.Score
 import org.librefret.app.music.Voicing
 import org.librefret.app.music.buildProgression
 import org.librefret.app.music.buildScore
@@ -37,7 +38,12 @@ import org.librefret.app.training.SessionRun
 import kotlin.math.abs
 import kotlin.random.Random
 
-enum class Section { PRACTICE, CIRCLE, CHORDS, TRAINING, TUNER }
+enum class Section {
+    PRACTICE, CHORDS, TRAINING, MORE, TUNER, METRONOME, CIRCLE;
+
+    /** Tools are opened from another section, and closing them goes back to it. */
+    val isTool get() = this >= TUNER
+}
 
 /** A note that has just sounded, for the visual effects. */
 class Hit(val note: FretNote, val nanos: Long)
@@ -51,6 +57,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     var section by mutableStateOf(Section.PRACTICE)
         private set
+    private var openedFrom = Section.MORE
     var settings by mutableStateOf(preferences.load())
         private set
     var playing by mutableStateOf(false)
@@ -96,7 +103,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (section == Section.CHORDS && playing && beat >= 0) (beat / BEATS_PER_BAR).toInt().coerceAtMost(progression.steps.lastIndex) else null
     }
 
-    private val score get() = if (section == Section.CHORDS) progressionScore else exerciseScore
+    private val metronomeScore by derivedStateOf { Score(emptyList(), beatsPerBar = settings.metronomeBeats) }
+
+    private val score get() = when (section) {
+        Section.CHORDS -> progressionScore
+        Section.METRONOME -> metronomeScore
+        else -> exerciseScore
+    }
 
     var noteQuiz by mutableStateOf<NoteQuiz?>(null)
         private set
@@ -138,9 +151,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         stop()
         stopListening()
         noteQuiz = null
+        if (newSection.isTool && !section.isTool) openedFrom = section
         section = newSection
         configureEngine()
     }
+
+    fun back() = open(if (section.isTool) openedFrom else Section.PRACTICE)
 
     fun update(change: Settings.() -> Settings) {
         val oldScore = score
@@ -166,7 +182,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         engine.start(score)
         lastCue = null
         looped = false
-        beat = -BEATS_PER_BAR.toDouble()
+        beat = -score.beatsPerBar.toDouble()
         startingBpm = settings.bpm.takeIf { settings.speedUp > 0 && section == Section.PRACTICE }
         playing = true
     }
@@ -390,5 +406,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         microphone.stop()
     }
 
-    private fun configureEngine() = with(settings) { engine.configure(bpm, metronome, guitar, loop || section == Section.CHORDS) }
+    private fun configureEngine() = with(settings) {
+        val alone = section == Section.METRONOME
+        engine.configure(bpm, metronome || alone, guitar, loop || alone || section == Section.CHORDS)
+    }
 }

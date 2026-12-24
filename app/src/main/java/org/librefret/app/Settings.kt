@@ -11,6 +11,7 @@ import org.librefret.app.training.EarLevel
 import org.librefret.app.training.EarMode
 
 val BPM_RANGE = 40..240
+val METRONOME_BEATS = listOf(2, 3, 4, 5, 6)
 
 data class Settings(
     // The key is shared by every section.
@@ -37,6 +38,9 @@ data class Settings(
     val majorProgression: Int = 0,
     val minorProgression: Int = 0,
     val groove: Groove = Groove.ROCK,
+
+    /** Beats per bar of the metronome on its own. */
+    val metronomeBeats: Int = 4,
 
     // Training.
     val earLevel: EarLevel = EarLevel.EASY,
@@ -85,6 +89,7 @@ fun SharedPreferences.load() = Settings().let { d ->
         majorProgression = getInt("majorProgression", d.majorProgression),
         minorProgression = getInt("minorProgression", d.minorProgression),
         groove = enum("groove", d.groove),
+        metronomeBeats = getInt("metronomeBeats", d.metronomeBeats).takeIf { it in METRONOME_BEATS } ?: d.metronomeBeats,
         earLevel = enum("earLevel", d.earLevel),
         earMode = enum("earMode", d.earMode),
         shortSession = getBoolean("shortSession", d.shortSession),
@@ -113,6 +118,7 @@ fun SharedPreferences.save(s: Settings) = edit {
     putInt("majorProgression", s.majorProgression)
     putInt("minorProgression", s.minorProgression)
     putString("groove", s.groove.name)
+    putInt("metronomeBeats", s.metronomeBeats)
     putString("earLevel", s.earLevel.name)
     putString("earMode", s.earMode.name)
     putBoolean("shortSession", s.shortSession)

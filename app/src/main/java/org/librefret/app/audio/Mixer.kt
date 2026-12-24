@@ -1,6 +1,5 @@
 package org.librefret.app.audio
 
-import org.librefret.app.music.BEATS_PER_BAR
 import org.librefret.app.music.FretNote
 import org.librefret.app.music.Score
 import org.librefret.app.music.Technique
@@ -12,6 +11,7 @@ data class Cue(val frame: Long, val index: Int, val beat: Double) {
         const val COUNT_IN = -1
         const val END = -2
         const val STRUM = -3
+        const val CLICK = -4
     }
 }
 
@@ -51,8 +51,8 @@ class Mixer(private val sampleRate: Int) {
         fadeVoices { true }
         score = newScore
         rewind()
-        beat = -BEATS_PER_BAR.toDouble()
-        nextClick = -BEATS_PER_BAR
+        beat = -newScore.beatsPerBar.toDouble()
+        nextClick = -newScore.beatsPerBar
     }
 
     fun stop() {
@@ -107,10 +107,12 @@ class Mixer(private val sampleRate: Int) {
             rewind()
         }
         if (beat >= nextClick - EPSILON) {
-            if (nextClick == -BEATS_PER_BAR) emit(Cue(frame, Cue.COUNT_IN, beat))
+            if (nextClick == -score.beatsPerBar) emit(Cue(frame, Cue.COUNT_IN, beat))
+            // With nothing else to follow, the clicks themselves tell where the beat is.
+            else if (score.notes.isEmpty() && score.strums.isEmpty()) emit(Cue(frame, Cue.CLICK, nextClick.toDouble()))
             // The count-in always sounds: without it there is no way to come in on time.
             if (nextClick < 0 || metronome && score.drums.isEmpty()) {
-                voices += Voice(if (nextClick.mod(BEATS_PER_BAR) == 0) accent else click, 0.35f, NO_STRING)
+                voices += Voice(if (nextClick.mod(score.beatsPerBar) == 0) accent else click, 0.35f, NO_STRING)
             }
             nextClick++
         }

@@ -22,9 +22,10 @@ data class Score(
     val strums: List<Strum> = emptyList(),
     val drums: List<DrumHit> = emptyList(),
     private val bars: Int = 0,
+    val beatsPerBar: Int = BEATS_PER_BAR,
 ) {
     /** Whole bars, so that loops stay in time with the metronome. */
-    val beats: Int = BEATS_PER_BAR * maxOf(1, bars, ceil(((notes.lastOrNull()?.start ?: 0.0) + 0.01) / BEATS_PER_BAR).toInt())
+    val beats: Int = beatsPerBar * maxOf(1, bars, ceil(((notes.lastOrNull()?.start ?: 0.0) + 0.01) / beatsPerBar).toInt())
 }
 
 enum class Exercise { UP_DOWN, GROUPS_OF_3, GROUPS_OF_4, THIRDS, LEGATO, STRING_SKIPPING, PHRASE }

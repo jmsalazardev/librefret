@@ -47,9 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +78,7 @@ import org.librefret.app.music.Key
 import org.librefret.app.music.Scale
 
 /** 1 on the beat, fading until the next one; 0 when stopped. Read it only while drawing. */
-private fun AppViewModel.pulse(): Float =
+fun AppViewModel.pulse(): Float =
     if (!playing) 0f else exp(-4f * (beat - floor(beat)).toFloat())
 
 @Composable
@@ -114,7 +112,7 @@ fun App(viewModel: AppViewModel) {
         onDispose { view.keepScreenOn = false }
     }
     val section = viewModel.section
-    BackHandler(section != Section.PRACTICE) { viewModel.open(Section.PRACTICE) }
+    BackHandler(section != Section.PRACTICE) { viewModel.back() }
 
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
@@ -138,7 +136,7 @@ fun App(viewModel: AppViewModel) {
                                 .background(Brush.verticalGradient(listOf(Color(0xFF33231B), Color(0xFF150E0B))))
                                 .windowInsetsPadding(WindowInsets.navigationBars)
                         ) {
-                            if (section == Section.PRACTICE || section == Section.CHORDS) Transport(viewModel, effects)
+                            if (section == Section.PRACTICE || section == Section.CHORDS || section == Section.METRONOME) Transport(viewModel, effects)
                             if (!layout.wide) Navigation(section, viewModel::open)
                         }
                     },
@@ -152,10 +150,12 @@ fun App(viewModel: AppViewModel) {
                             SessionPanel(viewModel)
                             when (section) {
                                 Section.PRACTICE -> PracticeScreen(viewModel, effects)
-                                Section.CIRCLE -> CircleScreen(viewModel, effects)
                                 Section.CHORDS -> ChordScreen(viewModel, effects)
                                 Section.TRAINING -> TrainingScreen(viewModel, effects)
+                                Section.MORE -> MoreScreen(viewModel)
                                 Section.TUNER -> TunerScreen(viewModel)
+                                Section.METRONOME -> MetronomeScreen(viewModel, effects)
+                                Section.CIRCLE -> CircleScreen(viewModel, effects)
                             }
                         }
                     }
@@ -165,13 +165,13 @@ fun App(viewModel: AppViewModel) {
     }
 }
 
-/** The root and the scale, shared by every section, and the way into the settings. */
+/** The root and the scale, shared by every section. Practice has the tuner at hand here. */
 @Composable
 fun KeyPickers(viewModel: AppViewModel, extra: @Composable () -> Unit = {}) {
     val settings = viewModel.settings
     val type = MaterialTheme.typography
-    var showSettings by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (viewModel.section.isTool) BackButton(viewModel)
         Picker(
             stringResource(R.string.root), viewModel.key.root.text(settings.solfege), (0..11).toList(),
             { Key(it, settings.scale).root.text(settings.solfege) }, type.displaySmall, Amber,
@@ -182,19 +182,19 @@ fun KeyPickers(viewModel: AppViewModel, extra: @Composable () -> Unit = {}) {
         ) { viewModel.update { copy(scale = it) } }
         extra()
         Spacer(Modifier.weight(1f))
-        IconButton({ showSettings = true }) {
-            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), tint = Muted)
+        if (viewModel.section == Section.PRACTICE) IconButton({ viewModel.open(Section.TUNER) }) {
+            Icon(painterResource(R.drawable.ic_tuner), stringResource(R.string.section_tuner), tint = Muted)
         }
     }
-    if (showSettings) SettingsDialog(viewModel) { showSettings = false }
 }
 
 private enum class Tab(val section: Section, @param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
     PRACTICE(Section.PRACTICE, R.string.section_practice, R.drawable.ic_practice),
-    CIRCLE(Section.CIRCLE, R.string.section_circle, R.drawable.ic_circle),
     CHORDS(Section.CHORDS, R.string.section_chords, R.drawable.ic_chords),
     TRAINING(Section.TRAINING, R.string.section_training, R.drawable.ic_training),
-    TUNER(Section.TUNER, R.string.section_tuner, R.drawable.ic_tuner),
+    MORE(Section.MORE, R.string.section_more, R.drawable.ic_more);
+
+    fun holds(current: Section) = section == current || this == MORE && current.isTool
 }
 
 @Composable
@@ -214,14 +214,14 @@ private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onOpen: (
 @Composable
 private fun Rail(current: Section, onOpen: (Section) -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxHeight().width(84.dp).selectableGroup(), Arrangement.Center) {
-        for (tab in Tab.entries) TabButton(tab, tab.section == current, Modifier.fillMaxWidth().height(76.dp), onOpen)
+        for (tab in Tab.entries) TabButton(tab, tab.holds(current), Modifier.fillMaxWidth().height(76.dp), onOpen)
     }
 }
 
 @Composable
 private fun Navigation(current: Section, onOpen: (Section) -> Unit) {
     Row(Modifier.fillMaxWidth().height(54.dp).selectableGroup()) {
-        for (tab in Tab.entries) TabButton(tab, tab.section == current, Modifier.weight(1f).height(54.dp), onOpen)
+        for (tab in Tab.entries) TabButton(tab, tab.holds(current), Modifier.weight(1f).height(54.dp), onOpen)
     }
 }
 
@@ -251,7 +251,8 @@ private fun Transport(viewModel: AppViewModel, effects: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
     ) {
         Column(Modifier.weight(1f, fill = false).widthIn(max = 620.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.bpm, bpm), style = MaterialTheme.typography.titleLarge, color = Ivory)
+            // The metronome shows it large on its own screen.
+            if (viewModel.section != Section.METRONOME) Text(stringResource(R.string.bpm, bpm), style = MaterialTheme.typography.titleLarge, color = Ivory)
             Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 StepButton("−", stringResource(R.string.slower)) { viewModel.setBpm(bpm - 1) }
                 Slider(
