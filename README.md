@@ -23,6 +23,12 @@ App de Android libre para practicar guitarra. Sin suscripciones, sin anuncios, s
 - **Tablets**: en horizontal y en vertical, con el mástil completo a la vista si cabe.
 - **Sonido sintetizado** en el móvil (Karplus-Strong), sin grabaciones.
 
+## Descargar / Download
+
+APK en [Releases](https://github.com/jmsalazardev/librefret/releases/latest), para Android 8 o posterior. Al abrirlo, Android pide permiso para instalar apps de ese origen.
+
+*Get the APK from [Releases](https://github.com/jmsalazardev/librefret/releases/latest) (Android 8 or later).*
+
 ## Compilar
 
 Con Android Studio, o con el SDK de Android 36 instalado:
