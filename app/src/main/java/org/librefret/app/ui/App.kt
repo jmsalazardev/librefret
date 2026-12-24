@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -94,7 +95,20 @@ fun App(viewModel: AppViewModel) {
         while (animating) withFrameNanos(viewModel::onFrame)
     }
     val view = LocalView.current
-    val awake = viewModel.playing || viewModel.listening
+    val sessionRunning = viewModel.sessionRunning
+    LaunchedEffect(sessionRunning) {
+        if (!sessionRunning) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            delay(250)
+            // Frames stop when the app is not on screen, and so does the clock.
+            withFrameNanos { now ->
+                viewModel.onSessionClock(((now - last) / 1e9).coerceAtMost(1.0))
+                last = now
+            }
+        }
+    }
+    val awake = viewModel.playing || viewModel.listening || sessionRunning
     DisposableEffect(awake) {
         view.keepScreenOn = awake
         onDispose { view.keepScreenOn = false }
@@ -135,6 +149,7 @@ fun App(viewModel: AppViewModel) {
                             Modifier.verticalScroll(rememberScrollState()).padding(padding).padding(horizontal = 14.dp, vertical = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            SessionPanel(viewModel)
                             when (section) {
                                 Section.PRACTICE -> PracticeScreen(viewModel, effects)
                                 Section.CIRCLE -> CircleScreen(viewModel, effects)

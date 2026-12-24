@@ -127,6 +127,103 @@
     <string name="loosen">Loosen: %1$d cents</string>
     <string name="reference_help">Tap a string to hear how it should sound.</string>
     <string name="microphone_failed">The microphone could not be opened. Check the app’s permission.</string>
+    <string name="session">Session</string>
+    <string name="session_number">Session %1$d</string>
+    <string name="session_step">%1$s · %2$d of %3$d</string>
+    <string name="start_session">Start session</string>
+    <string name="time_up">Time\'s up!</string>
+    <string name="leave">Leave</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="another_goal">Another idea</string>
+    <string name="balance">Time per pillar</string>
+    <string name="pillar_rhythm">Rhythm</string>
+    <string name="pillar_technique">Technique</string>
+    <string name="pillar_tone">Tone</string>
+    <string name="pillar_fretboard">Fretboard</string>
+    <string name="pillar_ear">Ear</string>
+    <string name="pillar_repertoire">Repertoire</string>
+    <string name="task_subdivision">Subdivision and tempo</string>
+    <string name="check_subdivision">Were you with the click, neither early nor late?</string>
+    <string-array name="goals_subdivision">
+        <item>Play the exercise at 60, 90 and 120 BPM. Go up only once you are neither early nor late.</item>
+        <item>At the same tempo, go from 1 to 4 notes per beat. Count them aloud before you play them.</item>
+        <item>Accent beats 2 and 4. Then accent only the notes that fall between two beats.</item>
+    </string-array>
+    <string name="task_muting">Palm muting and rests</string>
+    <string name="check_muting">Did any string ring that you were not playing?</string>
+    <string-array name="goals_muting">
+        <item>Rest your palm by the bridge and play everything muted. Let only the first note of each bar ring.</item>
+        <item>Play one bar and rest for the next. Cut the sound right on the click.</item>
+        <item>Alternate a soft bar and a loud one, without changing the tempo.</item>
+    </string-array>
+    <string name="task_picking">Picking and fingering</string>
+    <string name="check_picking">Did you finish with relaxed hands?</string>
+    <string-array name="goals_picking">
+        <item>Alternate down and up strokes on every note, also when you change strings.</item>
+        <item>Play everything with downstrokes. If your forearm tenses up, stop and lower the tempo.</item>
+        <item>Choose the Legato exercise. The notes you do not pick should sound as clear as the rest.</item>
+    </string-array>
+    <string name="task_bends">Bends and vibrato</string>
+    <string name="check_bends">Did every bend reach the exact note?</string>
+    <string-array name="goals_bends">
+        <item>Tap the target note on the neck on screen. Then reach it with a whole-step bend.</item>
+        <item>Play half-step bends. Check each one against the target note on screen.</item>
+        <item>Hold each note and add a slow, even vibrato in time with the metronome.</item>
+    </string-array>
+    <string name="task_warm_up">Warm-up</string>
+    <string name="check_warm_up">Do your hands feel loose?</string>
+    <string-array name="goals_warm_up">
+        <item>Play slowly and without squeezing. Aim for every note to be clean, not fast.</item>
+        <item>Use all four fingers and keep them close to the strings.</item>
+    </string-array>
+    <string name="task_tone">Tone and dynamics</string>
+    <string name="check_tone">Which setting did you like best? Write it down.</string>
+    <string-array name="goals_tone">
+        <item>Play one chord near the bridge and near the neck, softly and hard. Listen to what changes.</item>
+        <item>With distortion on, turn the guitar volume down until the sound is clean. Try each pickup and the tone knob too.</item>
+        <item>Lower the gain until you can tell apart every note of a chord. Keep the least you need.</item>
+        <item>Put your effects in order: tuner, wah, distortion, modulation, delay and reverb. Turn them on one by one.</item>
+    </string-array>
+    <string name="task_neck">Know the neck</string>
+    <string name="check_neck">Did you find the notes without counting frets?</string>
+    <string-array name="goals_neck">
+        <item>Play a few rounds of “Find the note” with your guitar. Say each note aloud.</item>
+        <item>In Practice, choose Intervals. Find every root (1), then the thirds (3 or ♭3) and the fifths (5).</item>
+        <item>In Chords, open the Library. Play one chord in all its positions and find the root in each.</item>
+    </string-array>
+    <string name="task_ear">Play by ear</string>
+    <string name="check_ear">Could you sing it before you played it?</string>
+    <string-array name="goals_ear">
+        <item>Play a round of intervals. Then work out a riff or a short melody by ear, without looking at the tab.</item>
+        <item>Hum a phrase of 3 or 4 notes from the pentatonic, then find it on the guitar.</item>
+    </string-array>
+    <string name="task_song">Riffs and songs</string>
+    <string name="check_song">Did you reach the end without stopping?</string>
+    <string-array name="goals_song">
+        <item>Play a song from start to finish. If you make a mistake, keep going.</item>
+        <item>Choose a riff and play it at three tempos: slow, medium and the original.</item>
+    </string-array>
+    <string name="task_hard_part">The hard part</string>
+    <string name="check_hard_part">Is it cleaner than when you started?</string>
+    <string-array name="goals_hard_part">
+        <item>Choose the two bars you find hardest. Play them at half the tempo until you get them right three times in a row.</item>
+        <item>Start one bar before the hard part and end one bar after it, to join it to the rest.</item>
+    </string-array>
+    <string name="task_improvise">Improvise</string>
+    <string name="check_improvise">Did it sound like phrases or like a scale?</string>
+    <string-array name="goals_improvise">
+        <item>Improvise with only eighth notes and bends, on two strings.</item>
+        <item>Use only three notes. Change the rhythm as much as you like.</item>
+        <item>Play two bars and rest for two, like a conversation.</item>
+        <item>End each phrase on a note of the chord that is sounding.</item>
+    </string-array>
+    <string name="task_free">Free playing</string>
+    <string name="check_free">What do you want to improve next time?</string>
+    <string-array name="goals_free">
+        <item>Play whatever you like. If you can, record a take on another device and listen to it afterwards.</item>
+        <item>Go back to what you enjoyed most this week and play it without the metronome.</item>
+    </string-array>
     <plurals name="sharps">
         <item quantity="one">%1$d sharp</item>
         <item quantity="other">%1$d sharps</item>

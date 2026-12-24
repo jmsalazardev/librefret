@@ -18,6 +18,7 @@ App de Android libre para practicar guitarra. Sin suscripciones, sin anuncios, s
 - **Círculo de quintas** giratorio, con los acordes del tono, sus grados y la tonalidad relativa.
 - **Progresiones** con batería para improvisar encima: el mástil resalta las notas del acorde que suena.
 - **Biblioteca de acordes**: 16 tipos en todas las tónicas, con diagramas calculados para cada afinación.
+- **Sesiones guiadas** de 35 o 15 minutos: ritmo, técnica, tono, diapasón, oído y repertorio por turnos, con un objetivo para cada bloque y el tiempo dedicado a cada pilar.
 - **Entrenamiento**: encontrar notas en el mástil (en pantalla o con tu guitarra), intervalos de oído, racha y minutos de práctica.
 - **Afinador**, siete afinaciones y modo para zurdos.
 - **Tablets**: en horizontal y en vertical, con el mástil completo a la vista si cabe.
@@ -42,14 +43,14 @@ El código está en `app/src/main/java/org/librefret/app`:
 |---|---|
 | `music` | Teoría: escalas, afinaciones, posiciones, acordes, progresiones y ejercicios. Sin código de Android. |
 | `audio` | Síntesis de cuerda y batería, secuenciador, salida de audio, micrófono y detección de tono. |
-| `training` | Juegos de notas y de oído, y progreso. |
+| `training` | Sesiones guiadas, juegos de notas y de oído, y progreso. |
 | `ui` | Interfaz con Jetpack Compose. |
 
 Para añadir una escala: una línea en `Scale` (`music/Theory.kt`) y su nombre en `strings.xml`.
 
 ## English
 
-Interactive fretboard (13 scales, 12 keys, CAGED and three-notes-per-string positions, 7 tunings, left-handed mode), synchronized tab with metronome, loop and automatic speed-up, generated exercises, circle of fifths, chord library, backing progressions with drums, note and ear training, a tuner, and a layout for tablets. Build with `./gradlew assembleDebug` (Android SDK 36).
+Interactive fretboard (13 scales, 12 keys, CAGED and three-notes-per-string positions, 7 tunings, left-handed mode), synchronized tab with metronome, loop and automatic speed-up, generated exercises, circle of fifths, chord library, backing progressions with drums, guided practice sessions, note and ear training, a tuner, and a layout for tablets. Build with `./gradlew assembleDebug` (Android SDK 36).
 
 ## Licencia / License
 

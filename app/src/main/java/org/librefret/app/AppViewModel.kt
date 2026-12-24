@@ -32,6 +32,7 @@ import org.librefret.app.training.EarMode
 import org.librefret.app.training.EarQuiz
 import org.librefret.app.training.NoteQuiz
 import org.librefret.app.training.Progress
+import org.librefret.app.training.SessionRun
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -100,6 +101,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var earQuiz by mutableStateOf<EarQuiz?>(null)
         private set
+
+    /** The guided session under way. Changes several times a second. */
+    var session by mutableStateOf<SessionRun?>(null)
+        private set
+    val inSession by derivedStateOf { session != null }
+    val sessionRunning by derivedStateOf { session?.running == true }
+    /** The settings from before the session, which sets up each task its own way. */
+    private var ownSettings: Settings? = null
 
     var listening by mutableStateOf(false)
         private set
@@ -181,7 +190,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         frame = nanos
         hits.removeAll { nanos - it.nanos > HIT_NANOS }
         if (!playing) return
-        progress.practiced(elapsed)
+        practiced(elapsed)
 
         val playback = engine.playback() ?: return
         val cue = playback.cue
@@ -214,6 +223,76 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (section == Section.PRACTICE) progress.achieve(Progress.tempo(settings.scale, settings.exercise), settings.bpm)
     }
 
+    /** The clock of a session already counts everything done while it runs. */
+    private fun practiced(seconds: Double) {
+        if (!sessionRunning) progress.practiced(seconds)
+    }
+
+    fun startSession() {
+        stop()
+        ownSettings = settings
+        session = SessionRun(progress.nextSession, settings.shortSession)
+        openTask()
+    }
+
+    private fun openTask() {
+        val task = session?.task ?: return
+        leaveTask()
+        section = task.section
+        settings = task.setup(settings)
+        configureEngine()
+    }
+
+    /** Silences everything and undoes the setup of the task. */
+    private fun leaveTask() {
+        stop()
+        stopListening()
+        noteQuiz = null
+        earQuiz = null
+        ownSettings?.let { settings = settings.withPractice(it) }
+    }
+
+    /** Called while the session is running and on screen. */
+    fun onSessionClock(seconds: Double) {
+        val run = session ?: return
+        if (!run.running) return
+        progress.practiced(seconds, run.task.pillar)
+        val ticked = run.tick(seconds)
+        session = ticked
+        // Nothing is interrupted: moving on is up to the player.
+        if (ticked.timeUp) {
+            progress.flush()
+            engine.playSequence(listOf(76, 83), 0.2)
+        }
+    }
+
+    fun pauseSession() {
+        session = session?.let { it.copy(paused = !it.paused) }
+    }
+
+    fun nextGoal() {
+        session = session?.let { it.copy(goal = it.goal + 1) }
+    }
+
+    fun nextTask() {
+        val run = session ?: return
+        val next = run.next()
+        if (next == null) {
+            progress.nextSession = run.number + 1
+            return endSession()
+        }
+        session = next
+        openTask()
+    }
+
+    fun endSession() {
+        leaveTask()
+        ownSettings = null
+        session = null
+        section = Section.TRAINING
+        configureEngine()
+    }
+
     fun startNoteQuiz() {
         noteQuiz = NoteQuiz.start(settings.tuning)
     }
@@ -228,7 +307,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun endNoteQuiz(seconds: Float): Int {
         val score = noteQuiz?.score ?: 0
         progress.achieve(Progress.NOTES, score)
-        progress.practiced(seconds.toDouble())
+        practiced(seconds.toDouble())
         progress.flush()
         noteQuiz = null
         stopListening()
@@ -253,7 +332,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val quiz = earQuiz?.answer(semitones) ?: return
         earQuiz = quiz
         progress.achieve(Progress.EAR, quiz.streak)
-        progress.practiced(5.0)
+        practiced(5.0)
     }
 
     fun closeEarQuiz() {
@@ -287,7 +366,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun pause() {
         stop()
         stopListening()
-        preferences.save(settings)
+        preferences.save(ownSettings?.let(settings::withPractice) ?: settings)
         progress.flush()
     }
 

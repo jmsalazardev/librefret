@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.librefret.app.music.Exercise
+import org.librefret.app.music.Scale
 import org.librefret.app.music.Tuning
 import org.librefret.app.training.*
 import kotlin.random.Random
@@ -40,6 +42,35 @@ class TrainingTest {
             assertEquals(30, quiz.streak)
             assertEquals(0, quiz.answer(-1).streak)
             assertEquals(31, quiz.answer(-1).total)
+        }
+    }
+
+    @Test fun sessions() {
+        assertEquals(Pillar.entries.toSet(), SESSIONS.flatten().map { it.pillar }.toSet())
+        assertEquals(Task.entries, SESSIONS.flatten().sorted())
+        for (short in listOf(true, false)) for (number in 0..9) {
+            var run = SessionRun(number, short)
+            assertEquals(number / 4, run.goal)
+            for ((step, minutes) in sessionMinutes(short).withIndex()) {
+                assertEquals(SESSIONS[number % 4][step], run.task)
+                assertEquals(run.copy(paused = true), run.copy(paused = true).tick(10.0))
+                repeat(minutes * 60 - 1) { run = run.tick(1.0) }
+                assertTrue(run.running)
+                run = run.tick(1.5)
+                assertTrue(run.timeUp)
+                assertEquals(0.0, run.left, 0.0)
+                assertEquals(run, run.tick(1.0))
+                run = run.next() ?: break
+            }
+            assertEquals(2, run.step)
+        }
+    }
+
+    @Test fun sessionsKeepTheKeyAndTheInstrument() {
+        val own = Settings(bpm = 133, speedUp = 5, metronome = false, exercise = Exercise.THIRDS)
+        for (task in Task.entries) {
+            val changed = task.setup(own).copy(root = 2, scale = Scale.DORIAN, leftHanded = true)
+            assertEquals(own.copy(root = 2, scale = Scale.DORIAN, leftHanded = true), changed.withPractice(own))
         }
     }
 

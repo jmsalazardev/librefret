@@ -49,11 +49,28 @@ class Progress(private val preferences: SharedPreferences) {
     private val records = mutableStateMapOf<String, Int>().apply {
         for ((name, value) in preferences.all) if (value is Int) put(name, value)
     }
+    private val pillars = mutableStateMapOf<Pillar, Float>().apply {
+        for (pillar in Pillar.entries) put(pillar, preferences.getFloat(pillarKey(pillar), 0f))
+    }
     private var unsaved = 0.0
+    private var unsavedPillar: Pillar? = null
 
     val today: Long get() = LocalDate.now().toEpochDay()
 
-    fun practiced(seconds: Double) {
+    /** How many sessions have been done, and so which one comes next. */
+    var nextSession: Int
+        get() = record(SESSION)
+        set(value) {
+            records[SESSION] = value
+            preferences.edit { putInt(SESSION, value) }
+        }
+
+    fun secondsOf(pillar: Pillar): Float = pillars[pillar] ?: 0f
+
+    /** Inside a session the time also counts for a [pillar]. */
+    fun practiced(seconds: Double, pillar: Pillar? = null) {
+        if (pillar != unsavedPillar) flush()
+        unsavedPillar = pillar
         unsaved += seconds
         // Often enough to look alive, without a write on every frame.
         if (unsaved >= 1) flush()
@@ -62,8 +79,13 @@ class Progress(private val preferences: SharedPreferences) {
     fun flush() {
         if (unsaved == 0.0) return
         log = log.add(unsaved, today)
+        val pillar = unsavedPillar
+        if (pillar != null) pillars[pillar] = secondsOf(pillar) + unsaved.toFloat()
         unsaved = 0.0
-        preferences.edit { putString("log", log.encode()) }
+        preferences.edit {
+            putString("log", log.encode())
+            if (pillar != null) putFloat(pillarKey(pillar), secondsOf(pillar))
+        }
     }
 
     fun record(name: String): Int = records[name] ?: 0
@@ -77,6 +99,8 @@ class Progress(private val preferences: SharedPreferences) {
     companion object {
         const val NOTES = "notes"
         const val EAR = "ear"
+        private const val SESSION = "session"
+        private fun pillarKey(pillar: Pillar) = "pillar:${pillar.name}"
         fun tempo(scale: Scale, exercise: Exercise) = "tempo:${scale.name}:${exercise.name}"
     }
 }

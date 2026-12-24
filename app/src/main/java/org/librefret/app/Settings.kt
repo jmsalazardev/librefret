@@ -41,13 +41,20 @@ data class Settings(
     // Training.
     val earLevel: EarLevel = EarLevel.EASY,
     val earMode: EarMode = EarMode.ASCENDING,
+    val shortSession: Boolean = false,
 
     // The instrument and the app.
     val tuning: Tuning = Tuning.STANDARD,
     val leftHanded: Boolean = false,
     val solfege: Boolean = false,
     val effects: Boolean = true,
-)
+) {
+    /** These settings with the exercise, and the way to play it, of [other]. The key and the instrument stay. */
+    fun withPractice(other: Settings) = copy(
+        exercise = other.exercise, notesPerBeat = other.notesPerBeat, bpm = other.bpm, speedUp = other.speedUp,
+        metronome = other.metronome, guitar = other.guitar, loop = other.loop, intervals = other.intervals,
+    )
+}
 
 private inline fun <reified T : Enum<T>> SharedPreferences.enum(name: String, default: T): T =
     enumValues<T>().find { it.name == getString(name, null) } ?: default
@@ -80,6 +87,7 @@ fun SharedPreferences.load() = Settings().let { d ->
         groove = enum("groove", d.groove),
         earLevel = enum("earLevel", d.earLevel),
         earMode = enum("earMode", d.earMode),
+        shortSession = getBoolean("shortSession", d.shortSession),
         tuning = enum("tuning", d.tuning),
         leftHanded = getBoolean("leftHanded", d.leftHanded),
         solfege = getBoolean("solfege", d.solfege),
@@ -107,6 +115,7 @@ fun SharedPreferences.save(s: Settings) = edit {
     putString("groove", s.groove.name)
     putString("earLevel", s.earLevel.name)
     putString("earMode", s.earMode.name)
+    putBoolean("shortSession", s.shortSession)
     putString("tuning", s.tuning.name)
     putBoolean("leftHanded", s.leftHanded)
     putBoolean("solfege", s.solfege)

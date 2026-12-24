@@ -126,6 +126,103 @@
     <string name="loosen">Afloja: %1$d cents</string>
     <string name="reference_help">Toca una cuerda para oír cómo debe sonar.</string>
     <string name="microphone_failed">No se pudo abrir el micrófono. Revisa el permiso de la app.</string>
+    <string name="session">Sesión</string>
+    <string name="session_number">Sesión %1$d</string>
+    <string name="session_step">%1$s · %2$d de %3$d</string>
+    <string name="start_session">Empezar sesión</string>
+    <string name="time_up">¡Tiempo!</string>
+    <string name="leave">Salir</string>
+    <string name="pause">Pausa</string>
+    <string name="resume">Seguir</string>
+    <string name="another_goal">Otra idea</string>
+    <string name="balance">Tiempo por pilar</string>
+    <string name="pillar_rhythm">Ritmo</string>
+    <string name="pillar_technique">Técnica</string>
+    <string name="pillar_tone">Tono</string>
+    <string name="pillar_fretboard">Diapasón</string>
+    <string name="pillar_ear">Oído</string>
+    <string name="pillar_repertoire">Repertorio</string>
+    <string name="task_subdivision">Subdivisión y tempo</string>
+    <string name="check_subdivision">¿Ibas con el clic, sin adelantarte ni retrasarte?</string>
+    <string-array name="goals_subdivision">
+        <item>Toca el ejercicio a 60, 90 y 120 BPM. Sube solo cuando no te adelantes ni te retrases.</item>
+        <item>Sin cambiar el tempo, pasa de 1 a 4 notas por pulso. Cuéntalas en voz alta antes de tocarlas.</item>
+        <item>Acentúa los pulsos 2 y 4. Después, acentúa solo las notas que caen entre dos pulsos.</item>
+    </string-array>
+    <string name="task_muting">Palm mute y silencios</string>
+    <string name="check_muting">¿Sonaron cuerdas que no tocabas?</string>
+    <string-array name="goals_muting">
+        <item>Apoya la palma junto al puente y toca todo apagado. Deja sonar solo la primera nota de cada compás.</item>
+        <item>Toca un compás y calla el siguiente. Corta el sonido justo en el clic.</item>
+        <item>Alterna un compás suave y uno fuerte, sin que cambie el tempo.</item>
+    </string-array>
+    <string name="task_picking">Púa y digitación</string>
+    <string name="check_picking">¿Terminaste con las manos relajadas?</string>
+    <string-array name="goals_picking">
+        <item>Alterna la púa abajo y arriba en todas las notas, también al cambiar de cuerda.</item>
+        <item>Toca todo con la púa hacia abajo. Si se tensa el antebrazo, para y baja el tempo.</item>
+        <item>Elige el ejercicio Ligados. Las notas sin púa deben sonar tan claras como las demás.</item>
+    </string-array>
+    <string name="task_bends">Bends y vibrato</string>
+    <string name="check_bends">¿Llegaste a la nota exacta en cada bend?</string>
+    <string-array name="goals_bends">
+        <item>Toca la nota de destino en el mástil de la pantalla. Luego llega a ella con un bend de un tono.</item>
+        <item>Haz bends de medio tono. Comprueba cada uno con la nota de destino en la pantalla.</item>
+        <item>Mantén cada nota y añade un vibrato lento y regular, al ritmo del metrónomo.</item>
+    </string-array>
+    <string name="task_warm_up">Calentamiento</string>
+    <string name="check_warm_up">¿Tienes las manos sueltas?</string>
+    <string-array name="goals_warm_up">
+        <item>Toca despacio y sin apretar. Busca que cada nota suene limpia, no que suene rápida.</item>
+        <item>Usa los cuatro dedos y déjalos cerca de las cuerdas.</item>
+    </string-array>
+    <string name="task_tone">Tono y dinámica</string>
+    <string name="check_tone">¿Qué ajuste te gustó más? Apúntalo.</string>
+    <string-array name="goals_tone">
+        <item>Toca un mismo acorde cerca del puente y cerca del mástil, suave y fuerte. Escucha qué cambia.</item>
+        <item>Con distorsión, baja el volumen de la guitarra hasta que el sonido quede limpio. Prueba también cada pastilla y el tono.</item>
+        <item>Baja la ganancia hasta que se distinga cada nota de un acorde. Quédate con el mínimo que necesites.</item>
+        <item>Ordena los efectos: afinador, wah, distorsión, modulación, delay y reverb. Enciéndelos de uno en uno.</item>
+    </string-array>
+    <string name="task_neck">Conocer el mástil</string>
+    <string name="check_neck">¿Encontraste las notas sin contar trastes?</string>
+    <string-array name="goals_neck">
+        <item>Haz varias rondas de «Encuentra la nota» con tu guitarra. Di cada nota en voz alta.</item>
+        <item>En Practicar, elige Intervalos. Busca todas las tónicas (1), luego las terceras (3 o ♭3) y las quintas (5).</item>
+        <item>En Acordes, abre la Biblioteca. Toca un mismo acorde en todas sus posiciones y localiza la tónica en cada una.</item>
+    </string-array>
+    <string name="task_ear">Sacar de oído</string>
+    <string name="check_ear">¿Pudiste cantarlo antes de tocarlo?</string>
+    <string-array name="goals_ear">
+        <item>Haz una ronda de intervalos. Luego saca de oído un riff o una melodía corta, sin mirar la tablatura.</item>
+        <item>Tararea una frase de 3 o 4 notas de la pentatónica y después búscala en la guitarra.</item>
+    </string-array>
+    <string name="task_song">Riffs y canciones</string>
+    <string name="check_song">¿Llegaste al final sin parar?</string>
+    <string-array name="goals_song">
+        <item>Toca una canción de principio a fin. Si te equivocas, sigue sin parar.</item>
+        <item>Elige un riff y tócalo a tres tempos: lento, medio y el original.</item>
+    </string-array>
+    <string name="task_hard_part">La parte difícil</string>
+    <string name="check_hard_part">¿Te sale más limpia que al empezar?</string>
+    <string-array name="goals_hard_part">
+        <item>Elige los dos compases que más te cuestan. Tócalos a la mitad del tempo hasta que salgan tres veces seguidas.</item>
+        <item>Empieza un compás antes de la parte difícil y termina uno después, para unirla con el resto.</item>
+    </string-array>
+    <string name="task_improvise">Improvisar</string>
+    <string name="check_improvise">¿Sonó a frases o a escala?</string>
+    <string-array name="goals_improvise">
+        <item>Improvisa solo con corcheas y bends, en dos cuerdas.</item>
+        <item>Usa solo tres notas. Cambia el ritmo todo lo que quieras.</item>
+        <item>Toca dos compases y calla otros dos, como una conversación.</item>
+        <item>Termina cada frase en una nota del acorde que suena.</item>
+    </string-array>
+    <string name="task_free">Tocar libre</string>
+    <string name="check_free">¿Qué quieres mejorar la próxima vez?</string>
+    <string-array name="goals_free">
+        <item>Toca lo que quieras. Si puedes, graba una toma con otro dispositivo y escúchala después.</item>
+        <item>Repasa lo que más te gustó de esta semana y tócalo sin metrónomo.</item>
+    </string-array>
     <plurals name="sharps">
         <item quantity="one">%1$d sostenido</item>
         <item quantity="many">%1$d sostenidos</item>

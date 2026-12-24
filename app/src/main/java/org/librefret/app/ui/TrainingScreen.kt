@@ -53,6 +53,7 @@ private fun TrainingMenu(viewModel: AppViewModel, lastScore: Int?) {
     val today = progress.today
 
     KeyPickers(viewModel)
+    if (!viewModel.inSession) SessionCard(viewModel)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val streak = progress.log.streak(today)
         Stat(pluralStringResource(R.plurals.days, streak, streak), stringResource(R.string.streak), Modifier.weight(1f))
@@ -86,6 +87,7 @@ private fun TrainingMenu(viewModel: AppViewModel, lastScore: Int?) {
             BigButton(stringResource(R.string.start), Modifier.fillMaxWidth(), viewModel::startEarQuiz)
         }
     })
+    if (!viewModel.inSession) PillarBalance(viewModel)
 }
 
 @Composable
